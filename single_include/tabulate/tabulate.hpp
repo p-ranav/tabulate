@@ -10539,7 +10539,6 @@ private:
   std::string add_formatted_cell(Cell &cell) const {
     std::stringstream ss;
     const auto &format = cell.format();
-    std::string cell_string = cell.get_text();
 
     auto font_style = format.font_style_.value();
 
@@ -10560,7 +10559,11 @@ private:
       ss << '_';
     }
 
-    ss << cell_string;
+    for (char c : cell.get_text()) {
+      if (c == '|')
+        ss << '\\';
+      ss << c;
+    }
     if (format_italic) {
       ss << '_';
     }
