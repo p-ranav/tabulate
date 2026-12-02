@@ -62,5 +62,15 @@ int main() {
                 "[cols=\"<,^,>\"]\n|===\n|a|b|c\n\n|===");
   }
 
+  {
+    tabulate::Table table;
+    table.add_row(Row_t{"Expression", "Value"});
+    table.add_row(Row_t{"a||b", "true"});
+    table[1][0].format().font_style({FontStyle::bold});
+    AsciiDocExporter exporter;
+    t.expect_eq("pipes in formatted cell text are escaped", exporter.dump(table),
+                "[cols=\"<,<\"]\n|===\n|Expression|Value\n\n|*a\\|\\|b*|true\n|===");
+  }
+
   return t.report();
 }
