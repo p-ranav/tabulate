@@ -7349,6 +7349,9 @@ public:
   // in strategic places in input string and apply word wrapping
   static std::string word_wrap(const std::string &str, size_t width, const std::string &locale,
                                bool is_multi_byte_character_support_enabled) {
+    if (width == 0)
+      return str;
+
     std::vector<std::string> words = explode_string(str, {" ", "-", "\t"});
     size_t current_line_length = 0;
     std::string result;
@@ -7371,9 +7374,15 @@ public:
         while (word_length > width) {
           // Split on a character boundary, not a byte offset, so multi-byte
           // sequences (e.g. CJK text) aren't cut in half.
+          const auto split_width = width > 1 ? width - 1 : width;
           auto split_at = byte_offset_for_width(word, locale, is_multi_byte_character_support_enabled,
-                                                width - 1);
-          result += word.substr(0, split_at) + "-";
+                                                split_width);
+          const auto prefix = word.substr(0, split_at);
+          result += prefix;
+          // A wide character can use all of the available space on its own.
+          if (width > 1 &&
+              get_sequence_length(prefix, locale, is_multi_byte_character_support_enabled) < width)
+            result += '-';
           word = word.substr(split_at);
           result += '\n';
           word_length = get_sequence_length(word, locale, is_multi_byte_character_support_enabled);
