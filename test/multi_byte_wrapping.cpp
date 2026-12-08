@@ -58,6 +58,16 @@ int main() {
   t.expect_eq("forced line-wrapping never splits a multi-byte character in half",
               is_valid_utf8(actual) ? "valid" : "invalid", "valid");
 
+  t.expect_eq("a one-column wrap fits without a hyphen",
+              tabulate::Format::word_wrap("abc", 1, "C.UTF-8", true), "a\nb\nc");
+  t.expect_eq("a one-column byte wrap makes progress",
+              tabulate::Format::word_wrap("abc", 1, "", false), "a\nb\nc");
+  if (tabulate::get_sequence_length("\u754c", "C.UTF-8", true) == 2) {
+    t.expect_eq("a two-column character leaves no room for a hyphen",
+                tabulate::Format::word_wrap("\u754c\u754c", 2, "C.UTF-8", true),
+                "\u754c\n\u754c");
+  }
+
   return t.report();
 }
 
