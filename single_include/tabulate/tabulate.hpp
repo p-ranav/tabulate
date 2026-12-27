@@ -10254,13 +10254,7 @@ private:
       // Add alignment header cells to alignment row
       for (auto &c : alignment_cells) {
         auto cell = std::make_shared<Cell>(alignment_row);
-        cell->format()
-            .hide_border_top()
-            .hide_border_bottom()
-            .border_left("|")
-            .border_right("|")
-            .column_separator("|")
-            .corner("|");
+        apply_markdown_cell_format(*cell);
         cell->set_text(c);
         if (c == ":---:")
           cell->format().font_align(FontAlign::center);
@@ -10292,14 +10286,8 @@ private:
         const auto &format = cell.format();
         formats_.push_back(format);
         texts_.push_back(cell.get_text());
-        cell.set_text(escape_pipes(cell.get_text()));
-        cell.format()
-            .hide_border_top()
-            .hide_border_bottom()
-            .border_left("|")
-            .border_right("|")
-            .column_separator("|")
-            .corner("|");
+        cell.set_text(escape_cell_text(cell.get_text()));
+        apply_markdown_cell_format(cell);
       }
     }
     // Add alignment header row at position 1
@@ -10321,11 +10309,35 @@ private:
     }
   }
 
-  // A '|' inside a cell would end the cell early in a pipe table.
-  static std::string escape_pipes(const std::string &text) {
+  // A row of a pipe table is a single line, so nothing may wrap a cell or add
+  // lines to it. A width of 0 sizes the column to its content.
+  static void apply_markdown_cell_format(Cell &cell) {
+    cell.format()
+        .hide_border_top()
+        .hide_border_bottom()
+        .border_left("|")
+        .border_right("|")
+        .column_separator("|")
+        .corner("|")
+        .width(0)
+        .height(0)
+        .padding_top(0)
+        .padding_bottom(0);
+  }
+
+  // A '|' inside a cell would end the cell early in a pipe table, and a line
+  // break would end the row.
+  static std::string escape_cell_text(const std::string &text) {
     std::string result;
     result.reserve(text.size());
-    for (char c : text) {
+    for (size_t i = 0; i < text.size(); ++i) {
+      const char c = text[i];
+      if (c == '\r' || c == '\n') {
+        if (c == '\r' && i + 1 < text.size() && text[i + 1] == '\n')
+          ++i;
+        result += "<br>";
+        continue;
+      }
       if (c == '|')
         result += '\\';
       result += c;

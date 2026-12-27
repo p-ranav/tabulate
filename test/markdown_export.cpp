@@ -74,6 +74,44 @@ int main() {
              "+------+--------+\n| Expr | Result |\n+------+--------+\n| a|b  | 1      |\n+------+--------+");
   }
 
+  // Each line ending must produce exactly one break, including CRLF.
+  for (const char *line_break : {"\n", "\r\n", "\r"}) {
+    tabulate::Table table;
+    table.add_row(Row_t{"Name", "Notes"});
+    const auto text = std::string("first") + line_break + "second";
+    table.add_row(Row_t{"cpu", text});
+    MarkdownExporter exporter;
+    t.expect_eq("markdown export writes a line break as <br>", exporter.dump(table),
+                "| Name  | Notes           |\n| :---- | :----           |\n"
+                "| cpu   | first<br>second |\n");
+    t.expect_eq("markdown export restores the original line ending", table[1][1].get_text(), text);
+  }
+
+  {
+    // A configured width must not wrap a cell over several table rows.
+    tabulate::Table table;
+    table.add_row(Row_t{"Name", "Notes"});
+    table.add_row(Row_t{"cpu", "first second"});
+    table.column(1).format().width(8);
+    MarkdownExporter exporter;
+    t.expect_eq("markdown export does not wrap cells", exporter.dump(table),
+                "| Name  | Notes        |\n| :---- | :----        |\n| cpu   | first second |\n");
+    t.expect("column width is restored after markdown export", table,
+             "+------+--------+\n| Name | Notes  |\n+------+--------+\n| cpu  | first  |\n"
+             "|      | second |\n+------+--------+");
+  }
+
+  {
+    // Vertical padding and height would add empty table rows.
+    tabulate::Table table;
+    table.add_row(Row_t{"Name", "Age"});
+    table.add_row(Row_t{"Alice", "30"});
+    table.format().padding_top(1).padding_bottom(1).height(4);
+    MarkdownExporter exporter;
+    t.expect_eq("markdown export adds no empty rows", exporter.dump(table),
+                "| Name  | Age   |\n| :---- | :---- |\n| Alice | 30    |\n");
+  }
+
   {
     // Reusing one exporter on a second table must restore that table's own text.
     tabulate::Table first;
