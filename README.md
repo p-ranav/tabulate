@@ -362,6 +362,14 @@ int main() {
   <img src="img/colors.png"/>  
 </p>
 
+To capture this table with ANSI colors and styles, include `<sstream>` and replace the final `std::cout` line with the following code. Stream the table itself because `colors.str()` has already rendered it without color.
+
+```cpp
+  std::ostringstream out;
+  out << termcolor::colorize << colors;
+  const auto text = out.str();
+```
+
 ### Borders and Corners
 
 `tabulate` allows for fine control over borders and corners. For each border and corner, you can set the text, color, and background color.
