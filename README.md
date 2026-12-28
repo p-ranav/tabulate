@@ -420,6 +420,40 @@ int main() {
   <img src="img/runic.png"/>  
 </p>
 
+To keep just the lines below the column headings and after the row labels, start with `hide_border()`. The line below the headings is the **top** border of the first data row. The vertical line is the **left** border of each cell in the first data column, starting below the headings.
+
+```cpp
+#include <tabulate/table.hpp>
+#include <iostream>
+
+int main() {
+  tabulate::Table table;
+  table.add_row({"", "A", "B"});
+  table.add_row({"1", "10", "20"});
+  table.add_row({"2", "30", "40"});
+  table.format().font_align(tabulate::FontAlign::center);
+
+  table.format().hide_border().border_right("").corner_top_right("");
+  table.column(0).format().border_left("");
+  table[1].format().show_border_top();
+  table[1][0].format().corner_top_left("").border_top(" ");
+  for (std::size_t i = 1; i < table.size(); ++i) {
+    table[i][1].format().show_border_left();
+  }
+
+  std::cout << table;
+}
+```
+
+```text
+      A    B
+   +----+----
+ 1 | 10   20
+ 2 | 30   40
+```
+
+The space in `border_top(" ")` fills the width of the row label so the `+` lines up with the `|` below it. With both the corner and the top border empty, the first data row would start on the same line as the divider.
+
 ### Unicode Box Drawing
 
 Manually assigning `┌`/`┬`/`┐`, `├`/`┼`/`┤`, and `└`/`┴`/`┘` to the right cells is tedious to get right. `Table::use_unicode_borders()` does it for you, picking the correct corner/junction character for every cell based on its position in the table:
