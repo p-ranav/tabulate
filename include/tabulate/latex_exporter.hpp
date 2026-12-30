@@ -106,6 +106,10 @@ private:
   std::string add_alignment_header(Table &table) {
     std::string result{"{"};
 
+    // A table without rows has no columns to align
+    if (table.size() == 0)
+      return result + "}";
+
     for (auto &cell : table[0]) {
       const auto &format = cell.format();
       if (format.font_align_.value() == FontAlign::left) {

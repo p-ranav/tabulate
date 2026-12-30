@@ -40,6 +40,9 @@ class MarkdownExporter : public Exporter {
 public:
   std::string dump(Table &table) override {
     std::string result{""};
+    // Without rows there is no header to align, and nothing to export
+    if (table.size() == 0)
+      return result;
     apply_markdown_format(table);
     result = table.str();
     restore_table_format(table);

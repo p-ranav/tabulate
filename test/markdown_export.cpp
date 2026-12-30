@@ -87,5 +87,14 @@ int main() {
              "+-----+\n| p|q |\n+-----+");
   }
 
+  {
+    // An empty table prints as an empty string, so exporting one must work too.
+    tabulate::Table table;
+    MarkdownExporter exporter;
+    t.expect_eq("markdown export handles a table without rows", exporter.dump(table),
+                "");
+    t.expect_eq("markdown export leaves an empty table empty", table.str(), "");
+  }
+
   return t.report();
 }

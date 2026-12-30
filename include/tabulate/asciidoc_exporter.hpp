@@ -106,6 +106,10 @@ private:
 
   std::string add_alignment_header(Table &table) {
     std::stringstream ss;
+    // A table without rows has no columns to describe
+    if (table.size() == 0)
+      return "|===";
+
     ss << (R"([cols=")");
 
     size_t column_count = table[0].size();

@@ -54,5 +54,14 @@ int main() {
                 "\\begin{tabular}\n{l}\n  x \\\\\n\\end{tabular}");
   }
 
+  {
+    // An empty table prints as an empty string, so exporting one must work too.
+    tabulate::Table table;
+    LatexExporter exporter;
+    t.expect_eq("latex export handles a table without rows", exporter.dump(table),
+                "\\begin{tabular}\n{}\n\\end{tabular}");
+    t.expect_eq("latex export leaves an empty table empty", table.str(), "");
+  }
+
   return t.report();
 }
