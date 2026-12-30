@@ -10223,6 +10223,9 @@ class MarkdownExporter : public Exporter {
 public:
   std::string dump(Table &table) override {
     std::string result{""};
+    // Without rows there is no header to align, and nothing to export
+    if (table.size() == 0)
+      return result;
     apply_markdown_format(table);
     result = table.str();
     restore_table_format(table);
@@ -10446,6 +10449,10 @@ private:
   std::string add_alignment_header(Table &table) {
     std::string result{"{"};
 
+    // A table without rows has no columns to align
+    if (table.size() == 0)
+      return result + "}";
+
     for (auto &cell : table[0]) {
       const auto &format = cell.format();
       if (format.font_align_.value() == FontAlign::left) {
@@ -10572,6 +10579,10 @@ private:
 
   std::string add_alignment_header(Table &table) {
     std::stringstream ss;
+    // A table without rows has no columns to describe
+    if (table.size() == 0)
+      return "|===";
+
     ss << (R"([cols=")");
 
     size_t column_count = table[0].size();

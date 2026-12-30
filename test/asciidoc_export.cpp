@@ -62,5 +62,14 @@ int main() {
                 "[cols=\"<,^,>\"]\n|===\n|a|b|c\n\n|===");
   }
 
+  {
+    // An empty table prints as an empty string, so exporting one must work too.
+    tabulate::Table table;
+    AsciiDocExporter exporter;
+    t.expect_eq("asciidoc export handles a table without rows", exporter.dump(table),
+                "|===\n|===");
+    t.expect_eq("asciidoc export leaves an empty table empty", table.str(), "");
+  }
+
   return t.report();
 }
