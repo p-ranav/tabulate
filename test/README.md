@@ -38,6 +38,8 @@ c++ -std=c++11 -Wall -Wextra -DTABULATE_SINGLE_HEADER -Isingle_include test/empt
     ([#56](https://github.com/p-ranav/tabulate/issues/56)).
 *   `column_operations.cpp` — `Table::erase_column` removes the right column
     (first/middle/last) from every row.
+*   `clear.cpp` — `Table::clear` removes rows, preserves table formatting and
+    existing copies, and allows reuse with a different number of columns ([#48](https://github.com/p-ranav/tabulate/issues/48)).
 *   `alignment_and_wrapping.cpp` — left/center/right font alignment and
     automatic word wrapping within a configured width.
 *   `trim_mode.cpp` — `Format::TrimMode` (`kBoth`/`kNone`/`kLeft`/`kRight`)

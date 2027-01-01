@@ -29,6 +29,7 @@
 
 *   [Quick Start](#quick-start)
     *   [Table Size and Shape](#table-size-and-shape)
+    *   [Clearing a Table](#clearing-a-table)
 *   [Formatting Options](#formatting-options)
     *   [Style Inheritance Model](#style-inheritance-model)
     *   [Word Wrapping](#word-wrapping)
@@ -154,6 +155,19 @@ auto [rows, cols] = table.dimensions(); // {1, 1}
 ```
 
 **NOTE**: `Table.shape()` is a different, unrelated measurement: it renders the table and returns `{character width, line count}` of that rendered text, not row/column counts. It exists for callers who need to know how much terminal space a printed table will occupy (e.g. for a single-cell table, `shape()` returns the width/height of its printed box, not `{1, 1}`).
+
+### Clearing a Table
+
+`Table::clear()` removes all rows and their formatting while preserving the table-level format.
+It returns the table so you can immediately add new rows, including rows with a different number of columns:
+
+```cpp
+table.clear().add_row({"new", "row"});
+```
+
+After clearing, `size()` is zero and `dimensions()` is `{0, 0}`. Existing copies of the table
+keep their contents. Obtain iterators, column views, and references (including references
+to the table's format) again after clearing.
 
 ## Formatting Options
 
