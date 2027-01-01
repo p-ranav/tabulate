@@ -123,6 +123,18 @@ public:
 
   Column column(size_t index) { return table_->column(index); }
 
+  // Removes all rows and their formatting, preserving the table-level format.
+  // Existing copies keep their rows. Reacquire iterators, column views and
+  // references (including format references) after clearing this table.
+  Table &clear() {
+    auto empty_table = TableInternal::create();
+    empty_table->format() = format();
+    table_ = std::move(empty_table);
+    rows_ = 0;
+    cols_ = 0;
+    return *this;
+  }
+
   Table &erase_column(size_t index) {
     table_->erase_column(index);
     if (cols_ > 0)
